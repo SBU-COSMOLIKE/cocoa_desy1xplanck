@@ -46,7 +46,9 @@ def prepare(output: Path) -> None:
     ):
         actual = sha256((reference / filename).read_bytes()).hexdigest()
         if actual != provenance[key]:
-            raise ValueError(f"The focused Fisher bank has a stale {filename}.")
+            raise ValueError(
+                f"The focused Fisher points were generated with a different {filename}."
+            )
     with np.load(bank, allow_pickle=False) as saved:
         bank_names = saved["names"].tolist()
         values = saved["values"]
