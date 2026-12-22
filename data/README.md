@@ -2,6 +2,8 @@
 
 This folder holds the DES Y3 × Planck PR4 6x2pt data set: the measured data vector, its covariance, the scale-cut masks, the redshift distributions, the baryon files, and the CMB-lensing inputs. Every likelihood of the project (the `data_file` key of `../likelihood/*.yaml`) and every example loads it through the descriptor `Y3xPlanckPR4.dataset`. The data vector is a measurement, combining DES Y3 galaxy shapes and MagLim lens galaxies with the Planck PR4 map of CMB lensing; it is not a synthetic vector. [likelihood/README.md](../likelihood/README.md#desy1xplanck_mask) gives the order of its 1,809 entries and, per block, the entries the baseline mask keeps.
 
+This descriptor declares both galaxy samples because the 6x2pt vector uses both. A dataset without a lens sample omits `lens_ntomo` and `nz_lens_file`; its mask, data vector and covariance then hold only the active shear and CMB-lensing blocks (`ss`, `ks`, `kk`), with zero length for `gs`, `gg` and `gk`. A combination whose probes include one of the galaxy blocks still stops without a lens sample, and the covariance tools always need both samples.
+
 | file | content |
 |---|---|
 | `Y3xPlanckPR4.dataset` | the descriptor: the file names below, six lens and four source bins, 30 angular bins between 0.25 and 250 arcmin, the filter of the CMB-lensing map in the cross-correlations (beam `fwhm_kx` = 7 arcmin, multipoles `lmin_kx` = 8 to `lmax_kx` = 2048, the HEALPix pixel window), and the CMB-lensing bandpowers (`nbp_kk` = 9 bands, the binning matrix and offset of `cmb_data/dr4_consext8_CMBmarged`, and `hartlap_nvar_kk` = 480 simulations behind their covariance) |

@@ -128,6 +128,17 @@ spectra uses Limber. Changing the integration grid tests the integral
 within that approximation. CosmoLike has no non-Limber calculation of
 galaxy × CMB lensing.
 
+The CMB-lensing kernel reaches the last-scattering surface at
+$`z = 1090`$. Only the CMB-lensing auto spectrum integrates it to that
+distance: the quadrature covers $`z < 40`$, and a closed-form completion
+adds the matter between $`z = 40`$ and last scattering (the Cosmolike
+Core README of the CMB data vector describes it). The cross-spectra with
+galaxies and shear end with the optical samples. Against an independent
+CAMB integral through last scattering, the largest relative difference
+of the auto spectrum over the multipoles 40 through 400 is 0.0491%; the
+completion's own error is at most 0.0571% of the full integral, and the
+ratio to CAMB at $`\ell = 400`$ is 1.000114.
+
 The additional TATT tests use the project's specified alignment amplitudes
 for coordinates fixed by the example. A fixed TATT coefficient tests the
 model response at that value. It does not measure a forecast marginalized
@@ -1795,9 +1806,14 @@ drawn. The run refuses `--ladder` and does not use a `--points` or
 The saved [shear reference](../fisher_reference/reference.json) reports
 a 0.0138% estimated shift for the $`(w_0,w_a)`$ FoM under selected-column
 refinement; the [6×2pt reference](../fisher_reference/6x2pt/reference.json)
-reports 0.0823% for that pair. The other two FoM pairs are reported in
+reports 0.0683% for that pair. The other two FoM pairs are reported in
 the [ladder table](#fom_ladder_results). Both Fisher references remain
-approximate because these checks do not bound errors in unrefined columns.
+approximate because these checks do not bound errors in unrefined
+columns: the audit refines the derivative stencils of the measured
+columns only, and each `reference.json` names the measured and the
+omitted ones. The estimated shifts set the change of every omitted
+column to zero, so derivative noise there is not bounded, and it still
+enters the Fisher matrix and the focused points drawn from it.
 
 The shared test units README of Cosmolike Core, section "Running the
 hybrid-emulator comparison", part "Regenerate a saved Fisher
@@ -1900,9 +1916,9 @@ Table 23 gives their estimated changes from Highest to Highest+1.
 
 | FoM target | Shear change [%] | 6×2pt change [%] |
 | --- | ---: | ---: |
-| $`(w_0,w_a)`$ | −0.0237 | −0.00187 |
-| $`(10^9 A_s,\Omega_m)`$, $`w_0,w_a`$ free | −0.0228 | −0.00170 |
-| $`(10^9 A_s,\Omega_m)`$, ΛCDM | +0.00127 | −0.000444 |
+| $`(w_0,w_a)`$ | −0.0237 | −0.00190 |
+| $`(10^9 A_s,\Omega_m)`$, $`w_0,w_a`$ free | −0.0228 | −0.00167 |
+| $`(10^9 A_s,\Omega_m)`$, ΛCDM | +0.00127 | −0.000425 |
 
 [Shear screen record](../fisher_reference/fom_accuracy.tsv) and
 [6×2pt screen record](../fisher_reference/6x2pt/fom_accuracy.tsv)

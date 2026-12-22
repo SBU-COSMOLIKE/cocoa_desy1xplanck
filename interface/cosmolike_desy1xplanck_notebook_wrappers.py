@@ -198,7 +198,7 @@ _CONFIG = {
     # galaxy-bias model codes for (b1, b2, bs2, b3, bmag, bK): 0 = one
     # amplitude per lens bin, 1 = derived from b1 (here b3), as bias_model
     # in the likelihood yaml files
-    "bias_model": [0, 0, 0, 1, 0, 0],    # n(z) photo-z conventions (mirror the likelihood yaml keys):
+    "bias_model": [0, 0, 0, 1, 0, 0],
     # n(z) photo-z conventions, the likelihood yaml keys of the same names:
     # interpolation 0 = cspline, 1 = linear, 2+ = Steffen monotone;
     # z column 0 = Z_LOW (left bin edges), 1 = Z_MID (sample points)
@@ -222,7 +222,9 @@ def configure(**overrides):
 
     Every keyword must already exist in _CONFIG; an unknown name is
     almost always a typo, so it raises instead of being stored
-    silently.
+    silently. Options read by init_cosmolike (the dataset, the
+    intrinsic-alignment model and the Limber choices, for example) take
+    effect at the next init_cosmolike call.
 
     The endpoint can also change after initialization. Updating the compiled
     setting here makes the next prediction rebuild the affected projections,
@@ -335,7 +337,7 @@ def init_cosmolike(
         int(_CONFIG["photoz_zmid_convention"]),
     )
     # set before the init_accuracy_boost at the end of this function, as
-    # in the likelihood: that is normally the first call of the process,
+    # in the likelihood: that is the first call after initial_setup,
     # which stores the C-FAST-PT internal grid fraction
     # (internal_accuracyboost) it finds as the base every later call
     # multiplies by the boost; called the other way round, the base would
@@ -430,12 +432,8 @@ def _set_state(
     interface holds: a cosmic-shear wrapper never touches the galaxy
     bias.
 
-    The neutrino mass comes from the module constant mnu (0.06 eV),
-    not from an argument. set_cosmology receives no cold dark matter +
-    baryon spectrum here (the likelihood passes one as lnP_linear_cb),
-    so after a wrapper call any halo-model quantity built on that
-    spectrum (the halo statistics, or ci.sigma2 with field=1) makes
-    cosmolike print a fatal error and end the Python process.
+    The neutrino mass is not an argument: the module constant mnu
+    (0.06 eV) is always used.
 
     Arguments:
       omegam ... non_linear_emul = the cosmology and accuracy

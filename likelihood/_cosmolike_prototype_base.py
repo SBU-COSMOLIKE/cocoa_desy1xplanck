@@ -120,6 +120,9 @@ def with_omp_threads(fn):
 # DES_DZ_L1, DES_B1_1, ...); cosmic_shear.py and combo_2x2pt.py import it.
 survey = "DES"
 
+# id() of the likelihood object whose initialize ran ci.initial_setup last.
+# The compiled module holds one set of native state, so only that object
+# may compute or score a data vector; an older instance is refused.
 ACTIVE_LIKELIHOOD_ID = None
 
 
@@ -251,6 +254,10 @@ class _cosmolike_prototype_base(DataSetLikelihood):
     self.cov_file = ini.relativeFileName('cov_file')
     self.mask_file = ini.relativeFileName('mask_file')
     self.source_file = ini.relativeFileName('nz_source_file')
+    # A source-only dataset may omit lens_ntomo and
+    # nz_lens_file: the bin count then reads 0, no lens file is opened, and
+    # the mask, data vector and covariance hold zero-length gs, gg and gk
+    # blocks.
     self.lens_ntomo = ini.int("lens_ntomo", 0)
     self.lens_file = (ini.relativeFileName('nz_lens_file')
                       if self.lens_ntomo > 0 else "")
@@ -385,6 +392,8 @@ class _cosmolike_prototype_base(DataSetLikelihood):
     # the blocks of this probe combination (the mask entries of the other
     # blocks become zero); init_binning sets the n_theta angular bins
     # between theta_min_arcmin and theta_max_arcmin (arcmin).
+    # This object takes the native state before initial_setup runs: if the
+    # setup fails halfway, an older instance is already refused.
     global ACTIVE_LIKELIHOOD_ID
     ACTIVE_LIKELIHOOD_ID = id(self)
     ci.initial_setup()
@@ -443,7 +452,7 @@ class _cosmolike_prototype_base(DataSetLikelihood):
 
     # The C FAST-PT convolution grid as a fraction of its output table (1 =
     # the two grids are equal). It must be set before init_accuracy_boost:
-    # the first init_accuracy_boost call of the process stores the fraction
+    # the first init_accuracy_boost after initial_setup stores the fraction
     # it finds as the base that every later call multiplies by the boost.
     ci.init_fpt_internal_boost(
         internal_boost=float(getattr(
@@ -723,6 +732,8 @@ class _cosmolike_prototype_base(DataSetLikelihood):
             source_multihisto_file = self.source_file,
             source_ntomo = int(self.source_ntomo),
         )
+        # With lens_ntomo = 0, self.lens_nz is an empty (0, 0) array and
+        # no lens sample is declared.
         if self.lens_ntomo > 0:
           ci.init_lens_sample_size(int(self.lens_ntomo))
         ci.init_source_sample_size(int(self.source_ntomo))
@@ -1524,7 +1535,13 @@ class _cosmolike_prototype_base(DataSetLikelihood):
 
     Returns:
       float, -chi2/2.
+
+    Raises:
+      LoggedError when another likelihood instance ran initialize after
+      this one (the compiled module holds one set of native state).
     """
+    # A shared test may call this through the class with self = None; the
+    # ownership check applies only to a real instance.
     if self is not None and ACTIVE_LIKELIHOOD_ID != id(self):
       raise LoggedError(
           self.log,
@@ -1573,7 +1590,13 @@ class _cosmolike_prototype_base(DataSetLikelihood):
 
     Returns:
       numpy float64 array, full data-vector length (internal_get_datavector).
+
+    Raises:
+      LoggedError when another likelihood instance ran initialize after
+      this one (the compiled module holds one set of native state).
     """
+    # A shared test may call this through the class with self = None; the
+    # ownership check applies only to a real instance.
     if self is not None and ACTIVE_LIKELIHOOD_ID != id(self):
       raise LoggedError(
           self.log,
