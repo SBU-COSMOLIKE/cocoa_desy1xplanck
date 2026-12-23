@@ -1455,11 +1455,11 @@ class _cosmolike_prototype_base(DataSetLikelihood):
     so s_i = 1 leaves the width unchanged and the division keeps the
     integral of n_i equal to 1.
 
-    A name absent from params counts as 0, except DES_B1_<i>, which counts
-    as 1. The stretch must be positive, with 1 leaving the width
-    unchanged. Each lens bin therefore needs its DES_DZ2_L<i> entry
-    from params_lens_maglim.yaml. Probes without lens galaxies skip
-    this setter entirely.
+    A name absent from params counts as 0, except DES_B1_<i> and
+    DES_DZ2_L<i>, which count as 1. The stretch must be positive, with 1
+    leaving the width unchanged; params_lens_maglim.yaml states each
+    DES_DZ2_L<i> explicitly. Probes without lens galaxies skip this
+    setter entirely.
 
     Arguments:
       params = the parameters of this point, by name.

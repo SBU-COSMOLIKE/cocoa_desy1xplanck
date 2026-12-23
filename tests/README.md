@@ -83,6 +83,8 @@ asserted regressions from advisory accuracy reports.
 Frozen configurations and inputs are protected by `manifest_sha256.json`.
 Do not regenerate references to silence an unexplained failure. The
 sector guides document the deliberate reference-update procedure and its limits.
+A deliberate refreeze follows the maintainer guide of the shared test
+units of Cosmolike Core (`MAINTAINERS.md`), section "The frozen snapshot".
 
 ## Checking the hybrid examples <a name="hybrid_example_checks"></a>
 

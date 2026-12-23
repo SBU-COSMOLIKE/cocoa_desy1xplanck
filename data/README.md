@@ -42,4 +42,4 @@ The covariance `DESY3xPlanckPR4_6x2pt_baseline_archive.covmat` and `baryons_logP
 
 ## The tests' copy <a name="the_tests_copy"></a>
 
-The unit tests keep their own copy of the data set under `../tests/frozen/data`, protected by `../tests/manifest_sha256.json`, so a change to a file of this folder does not reach them until the snapshot is refreshed (see [tests/data_vector/README.md](../tests/data_vector/README.md#frozen_copy)).
+The unit tests keep their own copy of the data set under `../tests/frozen/data`, protected by `../tests/manifest_sha256.json`, so a change to a file of this folder does not reach them until the snapshot is refreshed (see [tests/data_vector/README.md](../tests/data_vector/README.md#frozen_copy)). To carry a deliberate change into the copy, follow the maintainer guide of the shared test units of Cosmolike Core (`MAINTAINERS.md`), section "The frozen snapshot".
