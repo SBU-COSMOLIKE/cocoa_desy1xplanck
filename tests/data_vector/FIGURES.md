@@ -24,8 +24,6 @@ their presence here does not change the numerical conclusions in the guide.
 
 <img src="figures/ee2_modifications/ee2_modifications.png" width="700" alt="Ten DES Y3 × Planck PR4 shear comparisons with the original EE2">
 
-[PDF version](figures/ee2_modifications/ee2_modifications.pdf)
-
 
 ### Figure 4. DES Y3 × Planck PR4 TATT shear responses to matter-power scales
 
