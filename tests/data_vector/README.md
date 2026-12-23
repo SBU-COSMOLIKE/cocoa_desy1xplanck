@@ -451,7 +451,8 @@ what the build changes and when the tests pass; run its commands with
 `COCOA_PROJECT=desy1xplanck`. Its Step :two: runs test 18, the
 repeatability check, and its Step :four: redraws Figure 3.
 
-On the likelihood's grid of 111 redshifts by 1,500 wavenumbers, the
+On the likelihood's previous grid of 111 redshifts by 1,500 wavenumbers
+(the current grid has 179 redshifts below $`z = 10`$, the range of EE2), the
 boost differs only slightly from the unmodified boost; the
 [record](figures/ee2_modifications/ee2_timing.json) holds the largest
 difference, and Figure 3 the shear prediction distance at every
@@ -923,6 +924,13 @@ Table 11 gives the largest distance among those points. Times are means
 per evaluation after one warm-up, with four OpenMP threads and one
 BLAS thread; the saved tables also report the local-×2 times.
 
+> [!NOTE]
+> Table 11 and the [cost diagnostic](#accuracy_cost) were measured on the
+> likelihood's previous redshift grid: $`dz = 1/35`$ up to $`z = 3`$ and 140
+> CAMB redshifts. The current grid keeps that spacing up to $`z = 5`$ and
+> requests 210 CAMB redshifts, so these times do not include the cost of
+> the 70 added redshifts.
+
 **Table 11.** The all-settings focused check: the largest Δχ² over the 25 focused points of each family, and the mean time of one evaluation.
 
 | Probe and alignment | MCMC versus refined ×2, max $`\Delta\chi^2`$ | MCMC versus refined ×4, max $`\Delta\chi^2`$ | Refined ×2 versus ×4, max $`\Delta\chi^2`$ | MCMC / refined ×4 time (s) |
@@ -969,7 +977,8 @@ Current runs time each configuration after a warm-up
 on one changing joint $`w_0`$–$`w_a`$ focused point, with one BLAS thread.
 The [saved inputs](figures/accuracy_diagnostic_inputs/provenance.json)
 and linked archived timings use the broad stress point with the largest
-galaxy-amplitude ratio and ten joint Fisher rows.
+galaxy-amplitude ratio and ten joint Fisher rows. Like Table 11, these
+records come from the previous redshift grid of 140 CAMB redshifts.
 
 <img src="figures/accuracy_diagnostic/accuracy_cost.png" alt="DES Y3 × Planck PR4 6×2pt all-settings accuracy and cost at the broad-prior point with the largest galaxy-amplitude ratio" width="900">
 

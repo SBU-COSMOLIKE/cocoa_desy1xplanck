@@ -657,8 +657,8 @@ intermediate quantities; production calculations use the CLI interfaces.
 These steps assume Cocoa and this project are installed, the Cocoa Conda environment
 is active, the shell is Bash, and the current folder is `cocoa/Cocoa/`.
 
-Compile the project first; the covariance notebook also needs the optional
-covariance build described [below](#computing_covariances).
+Compile the project first; the covariance notebook also needs the
+covariance build, included by default and described [below](#computing_covariances).
 
 **Step :one:**: activate Cocoa.
 
@@ -712,7 +712,7 @@ flowchart TD
 
 Start with `EXAMPLE_EVALUATE1.ipynb`: it needs only the compiled project,
 plus the `bfmt` block for its baryonic-feedback section. The covariance
-notebook needs the optional covariance build and continues in the
+notebook needs the covariance build (included by default) and continues in the
 covariance guide.
 
 Choose the Python kernel from the activated Cocoa environment and restart it
