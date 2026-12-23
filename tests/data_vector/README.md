@@ -202,6 +202,28 @@ no yaml of the repository: its `recommended_settings.tsv` lists the
 selected settings, and users copy them into their own yamls, or ask an
 AI assistant to do the transfer.
 
+Stage 1 writes two kinds of folder under `survey_fisher/<label>/` of the
+run folder:
+
+- `point_reference/`, for every case: the joint Fisher fit and the point
+  bank that the survey draws write and read;
+- `fom_summary/`, with `--with-fisher`, for the six labels of
+  [run_fisher_summaries.sh](run_fisher_summaries.sh): the separate ΛCDM
+  Fisher summary, the step `fisher_summary_lcdm_<label>`.
+
+A summary is complete when `wall_time.txt`, `fisher/fisher.npz`,
+`fisher/fom_accuracy.tsv` and `reference.json`, `bounded_covariance.txt`
+and `fisher.txt` of `reference/` exist and are not empty. A complete
+summary whose verdict in `fisher/fom_accuracy.tsv` fails the 1% FoM
+limit is a failed test: the run warns, goes on with the later steps,
+which do not read `fom_summary/`, and ends with status 1. A summary that
+stops before it is complete ends the run. On resume, a complete, failed
+summary stays in place and is not computed again, and its step stays
+unfinished, so the run still ends with status 1. The folder of any other
+unfinished summary moves to `incomplete/<step>_<YYYYMMDDTHHMMSS>` first;
+only `fom_summary/` moves, `point_reference/` stays, and publishing never
+copies `incomplete/`.
+
 ## The tests <a name="the_tests"></a>
 
 The standard configurations get four tests each: the frozen-reference

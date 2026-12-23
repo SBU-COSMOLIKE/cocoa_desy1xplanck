@@ -23,7 +23,10 @@
 # publish_run.sh copies the records of a finished run into tests/.
 #
 # Options:
-#   --resume DIR            continue run folder DIR (unfinished steps only)
+#   --resume DIR            continue run folder DIR (unfinished steps only;
+#                           a complete Fisher summary with a failed FoM
+#                           verdict is kept and not computed again, README
+#                           "How the run works")
 #   --with-fisher           compute the Fisher summaries and FoM screens again
 #   --recompute-references  recompute the stored reference vectors
 #
@@ -59,7 +62,9 @@
 #     working copies), so its call ends the run when it fails
 #     (`|| { error ...; return 1; }`). A test's call only warns
 #     (`|| warning ...`): its failure is recorded in summary.txt and the
-#     run goes on.
+#     run goes on. A Fisher summary of stage 1 (run_fisher_step) is
+#     both: a complete summary with a failed FoM verdict only warns, and
+#     any other failure ends the run.
 #   - run folder: the folder chains/data_vector_tests/<run>/ that holds
 #     everything one run writes: logs/ (the output of each step),
 #     progress.txt (the state of each step), yamls/ (the working
@@ -425,6 +430,9 @@ step_done () {
 # for a test (the failure is recorded and the run goes on). run_step
 # never deletes output: a script that refuses an existing output folder
 # stops, and the user deletes that folder before running the step again.
+# The Fisher summaries of stage 1 (through run_fisher_step) call
+# archive_incomplete_step first, which moves such a folder to
+# RUN/incomplete/ instead.
 run_step () {
   local NAME="${1:?}"
   local LOG="${RUN_DIR:?}/logs/${NAME}.log"

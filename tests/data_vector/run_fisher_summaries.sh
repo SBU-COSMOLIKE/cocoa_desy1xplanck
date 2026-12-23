@@ -5,7 +5,17 @@
 # shared_test_units/) writes the label's case of accuracy_run.py as a
 # benchmark yaml, RUN/survey_fisher/<label>_benchmark.yaml; then
 # fisher_summary_lcdm_<label> computes its Fisher matrix into
-# RUN/survey_fisher/<label>/fom_summary/.
+# RUN/survey_fisher/<label>/fom_summary/. The survey draws keep their joint
+# Fisher fit and point bank beside it, in
+# RUN/survey_fisher/<label>/point_reference/, which no step here moves.
+#
+# run_fisher_step (shared_test_units/fisher_resume.sh of cosmolike_core):
+#   - complete output with a failed 1% FoM verdict: the step warns and
+#     stays unfinished, so the run ends with status 1; a resume reuses
+#     this output and does not compute it again;
+#   - any other failure ends the run;
+#   - on resume, archive_incomplete_step first moves the folder of any
+#     other unfinished step to RUN/incomplete/<step>_<YYYYMMDDTHHMMSS>.
 
 source "${CORE_DIR:?}/shared_test_units/archive_incomplete_step.sh" || return 1
 source "${CORE_DIR:?}/shared_test_units/fisher_resume.sh" || return 1
