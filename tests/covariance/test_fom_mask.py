@@ -23,6 +23,9 @@ sys.path.insert(0, str(PROJECT / "tests"))
 sys.path.insert(0, str(CORE))
 
 from shared_test_units.common import make_model
+from shared_test_units.covariance_suites import assembled
+import survey_inputs
+import desy1xplanck_covariance as survey
 from shared_test_units.covariance_fom_and_checks import _derivative_inputs, _layout, _resolve
 
 
@@ -70,3 +73,17 @@ def test_optical_mask_keeps_observable_identity():
         assert not mask[first_pair * 30:(first_pair + 4) * 30].any()
         clustering = 44 + lens
         assert not mask[clustering * 30:(clustering + 1) * 30].any()
+
+
+def test_assembled_survey_amplitudes(tmp_path):
+    assembled.check_assembled_survey_amplitudes(
+        survey_inputs.ci, tmp_path,
+        lens_stretch=survey_inputs.LENS_STRETCH,
+    )
+
+
+def test_project_fourier_forecast_area_and_signal():
+    assembled.check_project_fourier_forecast_area_and_signal(
+        survey_inputs.ci, survey,
+        expected_area_sr=4143.0*(np.pi/180.0)**2,
+    )
