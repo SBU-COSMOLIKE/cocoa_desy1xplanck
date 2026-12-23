@@ -5,7 +5,10 @@
 # shared_test_units/) writes the label's case of accuracy_run.py as a
 # benchmark yaml, RUN/survey_fisher/<label>_benchmark.yaml; then
 # fisher_summary_lcdm_<label> computes its Fisher matrix into
-# RUN/survey_fisher/<label>/.
+# RUN/survey_fisher/<label>/fom_summary/.
+
+source "${CORE_DIR:?}/shared_test_units/archive_incomplete_step.sh" || return 1
+source "${CORE_DIR:?}/shared_test_units/fisher_resume.sh" || return 1
 
 if [ "${WITH_FISHER:?}" = 1 ]; then
   # the run folder as an absolute path, with symbolic links resolved
@@ -14,7 +17,7 @@ if [ "${WITH_FISHER:?}" = 1 ]; then
   RUN_ABS="$(cd "${RUN_DIR:?}" && pwd -P)" || return 1
   for LABEL in shear shear_tatt 3x2pt 3x2pt_tatt 6x2pt 6x2pt_tatt; do
     CONFIG="${RUN_ABS:?}/survey_fisher/${LABEL}_benchmark.yaml"
-    OUTPUT="${RUN_ABS:?}/survey_fisher/${LABEL}"
+    OUTPUT="${RUN_ABS:?}/survey_fisher/${LABEL}/fom_summary"
     # ${LABEL%_tatt}: LABEL without a trailing _tatt (% removes the
     # shortest matching ending); a label without it stays as it is:
     #   shear_tatt -> shear     6x2pt_tatt -> 6x2pt     3x2pt -> 3x2pt
@@ -25,13 +28,13 @@ if [ "${WITH_FISHER:?}" = 1 ]; then
       --case "${LABEL}" \
       --output "${CONFIG}" \
       || { error "STEP FAILED: fisher_prepare_${LABEL}"; return 1; }
-    run_step "fisher_summary_lcdm_${LABEL}" "${RANKS:?}" \
+    run_fisher_step "fisher_summary_lcdm_${LABEL}" "${OUTPUT}" contours "${RANKS:?}" \
       "${DATA_VECTOR_DIR:?}/survey_fisher_planck.py" \
       --mpi \
       --configuration "${CONFIG}" \
       --output "${OUTPUT}" \
       --probe "${PROBE}" \
-      || { error "STEP FAILED: fisher_summary_lcdm_${LABEL}"; return 1; }
+      || return 1
   done
 fi
 unset -v LABEL CONFIG OUTPUT PROBE
