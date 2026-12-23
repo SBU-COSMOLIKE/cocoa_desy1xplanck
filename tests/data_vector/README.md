@@ -207,7 +207,10 @@ AI assistant to do the transfer.
 The standard configurations get four tests each: the frozen-reference
 drift check and the race-condition check, in NLA and in TATT
 (mechanism and pass limits: the CosmoLike core README, section "Frozen references and the race check").
-The TATT variants set the values of Table 2.
+The TATT variants set the values of Table 2, a weak TATT point: its
+tidal amplitudes $`A_2`$ and $`b_{\rm TA}`$ are 0.05, so they check the
+tidal second-order terms only weakly. The TATT cases of the accuracy
+checks start from that point too, so it stays unchanged.
 
 **Table 2.** The settings of the TATT variants.
 
@@ -217,6 +220,22 @@ The TATT variants set the values of Table 2.
 | `DES_A2_1` | 0.05 |
 | `DES_BTA_1` | 0.05 |
 | `DES_A2_2` | -1.51541 |
+
+The 6×2pt configuration also checks two additional points of the
+snapshot, each in a process of its own:
+
+- the strong TATT point ([record](../frozen/strong_tatt_example2.json)),
+  the maximum a posteriori point of a DES Y6 cosmic-shear TATT chain,
+  converted to the CosmoLike pivot redshift $`z = 0.62`$;
+- the higher-order point ([record](../frozen/higher_order_example2.json)),
+  with NLA, a nonzero quadratic bias $`b_2`$, magnification bias in the
+  non-Limber galaxy–galaxy lensing, and point masses.
+
+Each of the two checks passes when its $`\chi^2`$ stays within 0.2 of
+the saved value and the prediction distance $`\Delta\chi^2`$ of the
+full data vector from its saved copy is below 0.2. The comments of
+`tests/cocoa_test_utils.py` give the values of both points and the
+pivot conversion.
 
 The test modules group related calculations. Table 3 lists this
 project's configurations and test numbers.
@@ -233,6 +252,8 @@ project's configurations and test numbers.
 | `test_examples.py` | 6×2pt, NLA repeatability | 6 |
 | `test_examples.py` | 6×2pt, TATT frozen fit | 7 |
 | `test_examples.py` | 6×2pt, TATT repeatability | 8 |
+| `test_examples.py` | 6×2pt, strong TATT point | - |
+| `test_examples.py` | 6×2pt, higher-order point | - |
 | `test_examples.py` | 2×2pt, NLA frozen fit | 11 |
 | `test_examples.py` | 2×2pt, NLA repeatability | 12 |
 | `test_examples.py` | 2×2pt, TATT frozen fit | 13 |
@@ -264,7 +285,7 @@ shared list or that it does not hold.
 
 | File | What it does |
 | --- | --- |
-| [test_examples.py](test_examples.py) | Compare the frozen cosmic-shear, 2×2pt and 6×2pt fit $`\chi^2`$ values; repeat the fiducial after other points. |
+| [test_examples.py](test_examples.py) | Compare the frozen cosmic-shear, 2×2pt and 6×2pt fit $`\chi^2`$ values; repeat the fiducial after other points; compare the full 6×2pt data vector at two additional points. |
 | [test_accuracy.py](test_accuracy.py) | Compare predictions with every setting at its MCMC value and with every setting refined, at 25 focused points. |
 | [test_accuracy.py](test_accuracy.py) | Verify the joint dark-energy MCMC examples use the tested priors and numerical controls. |
 | [test_accuracy.py](test_accuracy.py) | Measure six optical and CMB-lensing integration multipliers at focused and broad-prior points. |
@@ -2070,7 +2091,11 @@ The shared test units README of Cosmolike Core, FAQ "What does a
 frozen reference contain?", lists the files of a snapshot. The DES Y3 ×
 Planck PR4 snapshot holds those files except `nmodels_focused_example2.npz`;
 its `nmodels_example2.npz` holds the 50 broad points of the
-[N-random-models check](#nmodels_check). The Cosmolike Core README,
+[N-random-models check](#nmodels_check). It also holds the records of
+the two additional 6×2pt points, `strong_tatt_example2.json` and
+`higher_order_example2.json`, with their saved vectors
+`data/strong_tatt_example2.modelvector` and
+`data/higher_order_example2.modelvector`. The Cosmolike Core README,
 section "Frozen references and the race check", describes how the
 snapshot is protected.
 
@@ -2085,6 +2110,11 @@ generated at the fiducial point when the snapshot was created
 the NLA tests and `frozen/data/tatt_desy1xplanck.dataset` (TATT
 model) for the TATT tests. Both come from the 6x2pt model, whose
 full-length vector serves every probe.
+
+The two additional 6×2pt points evaluate against the same two vectors,
+away from the point that made them, so their $`\chi^2`$ is far from
+its minimum. Their tests therefore also compare the full predicted data
+vector with its saved copy.
 
 ## Appendices about the non-Limber calculation <a name="appendix_nonlimber"></a>
 
