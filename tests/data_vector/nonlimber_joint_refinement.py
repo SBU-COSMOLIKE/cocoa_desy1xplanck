@@ -6,9 +6,21 @@ level? The study lives in the shared module
 external_modules/code/cosmolike_core/shared_test_units/nonlimber_checks.py:
 its docstring explains the settings, the rows and the records. This driver
 gives the project's inputs: the real-space 6x2pt blocks (the N-models
-example is the 6x2pt likelihood) and the projection the example runs (FKEM
-clustering, Limber galaxy-galaxy lensing); the boundary points follow the
-shared rule (edge_points).
+example, EXAMPLE_EVALUATE2.yaml, is the 6x2pt likelihood); the boundary
+points follow the shared rule (edge_points).
+
+In a test run the driver reads the run's working copy of
+EXAMPLE_EVALUATE2.yaml (COCOA_TEST_YAMLS), with the settings Stage 2 wrote
+into it; run alone, it reads tests/baseline_yamls/EXAMPLE_EVALUATE2.yaml.
+The study needs FKEM galaxy clustering below the cap (adopt_limber_gg 0,
+nonlimber_lowrank_gg 0). The selected galaxy-shear projection
+(adopt_limber_gs) decides whether galaxy-galaxy lensing also uses the cap:
+only the non-Limber blocks are scored one by one.
+
+The cap ladder follows the selected cap lmax_nonlimber:
+  - below 400: reference cap 400, detail caps 400, 500 and 600;
+  - 400 to 799: reference cap 800, detail caps 800, 900 and 1000;
+  - 800 or more: the study stops, since no higher reference is verified.
 
 Outputs in --output-dir (default
 projects/desy1xplanck/chains/nonlimber_joint_refinement/):

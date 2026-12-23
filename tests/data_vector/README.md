@@ -1492,6 +1492,20 @@ project's tests; its own non-Limber scans are in the section
 end-to-end run adds the joint refinement of the shared section "The
 non-Limber to Limber transition".
 
+The [joint refinement](nonlimber_joint_refinement.py) runs at the end of
+stage 2. It reads the run's working copy of `EXAMPLE_EVALUATE2.yaml`,
+with every setting stage 2 selected, including the galaxy-shear
+projection (`adopt_limber_gs`). The study needs non-Limber (FKEM) galaxy
+clustering, `adopt_limber_gg: 0`; galaxy–galaxy lensing uses the
+non-Limber cap only when the selected `adopt_limber_gs` is 0. The
+comparison caps follow the selected cap `lmax_nonlimber`:
+
+- below 400: reference cap 400 and comparison caps 400, 500 and 600;
+- from 400 to 799: reference cap 800 and comparison caps 800, 900 and
+  1000;
+- 800 or more: the step fails, because no reference above 800 is
+  verified.
+
 ### The sector-ladder cache check (`test_cache_consistency.py`) <a name="cache_ladder"></a>
 
 The deterministic mixed-update ladder and its bitwise assertions are
