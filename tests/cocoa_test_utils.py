@@ -299,20 +299,22 @@ NMODELS_CURRENT_PRIOR = True
 NMODELS_EXAMPLES = (("example2", "DES Y3 × Planck PR4 6×2pt: MCMC versus refined predictions"),)
 
 
-# The three stored configurations: cosmic shear (example1), 6x2pt
-# (example2) and 2x2pt (example2_2x2pt: example2's configuration with
-# the likelihood renamed). "provenance" names the example's evaluation
-# yaml, relative to the project; the N-random-models comment above says
-# which copy of it that check reads. "frozen_module" is the configuration's
-# file in frozen/, the frozen snapshot: freeze_example
-# (shared_test_units/freeze.py) writes it from the named path itself.
-# "nmodels_fisher" is the contours.json of the matching hybrid-emulator
-# benchmark (tests/fisher_reference/); its saved Omega_m-10^9 A_s Fisher
-# contours are drawn on the N-random-models figure. "likelihood" is the
-# cobaya component name, needed to reach that block inside the loaded
-# info dictionary; "source_likelihood" is the name in the provenance
-# yaml when it differs; "tatt_dataset" is the data set of the TATT
-# variants.
+# Five stored configurations. Three are exact (CAMB) cases: cosmic shear
+# (example1), 6x2pt (example2) and 2x2pt (example2_2x2pt: example2's
+# configuration with the likelihood renamed). Two are their emulator
+# counterparts, emul2_example1 and emul2_example2 ("emulator": True), each
+# naming its exact case in "exact_example" and the record it is compared with
+# in "exact_reference". "provenance" names the example's evaluation yaml,
+# relative to the project; the N-random-models comment above says which copy
+# of it that check reads. "frozen_module" is the configuration's file in
+# frozen/, the frozen snapshot: freeze_example (shared_test_units/freeze.py)
+# writes it from the named path itself. "nmodels_fisher" is the contours.json
+# of the matching hybrid-emulator benchmark (tests/fisher_reference/); its
+# saved Omega_m-10^9 A_s Fisher contours are drawn on the N-random-models
+# figure. "likelihood" is the cobaya component name, needed to reach that
+# block inside the loaded info dictionary; "source_likelihood" is the name in
+# the provenance yaml when it differs; "tatt_dataset" is the data set of the
+# TATT variants.
 EXAMPLES = {
     "example1": {
         "frozen_module": "frozen_config_example1.py",
