@@ -505,6 +505,9 @@ class _cosmolike_prototype_base(DataSetLikelihood):
             1,
         )))
 
+    ci.init_adopt_limber_ss(
+        adopt_limber_ss=int(getattr(self, "adopt_limber_ss", 1)))
+
     ci.init_adopt_limber_gg(
         adopt_limber_gg=int(getattr(
             self,
@@ -530,6 +533,9 @@ class _cosmolike_prototype_base(DataSetLikelihood):
             0.01,
         )),
     )
+    ci.init_nonlimber_tolerance_ss(
+        ss_tol=float(getattr(self, "nonlimber_tolerance_ss", 0.0002)))
+
     # 0 = perturbative galaxy bias, 1 = halo-model galaxy power from a halo
     # occupation distribution (HOD, the mean number of galaxies per halo
     # of mass M); always set, so a model never inherits the previous
