@@ -21,10 +21,14 @@ import pytest
 from shared_test_units.worker_process import run_worker
 
 
-@pytest.mark.parametrize("saved_threads", [5, 15, 22])
+@pytest.mark.parametrize("saved_threads, failure", [
+    (5, None), (15, None), (22, None), (5, "broad"), (5, "focused"),
+    (5, "nan"), (5, "negative"),
+])
 def test_survey_layout_on_resume(
     tmp_path,  # isolated Cocoa tree whose launcher commands are recorded
     saved_threads,  # thread count in an interrupted survey run
+    failure,  # an optional reference error injected at the 3x2pt step
 ):
     """A resumed run refreshes survey work with ten ranks of nine threads.
 
@@ -51,6 +55,7 @@ def test_survey_layout_on_resume(
     shared.mkdir(parents=True)
     for name in (
         "run_options.sh",
+        "publication_guard.py",
         "archive_incomplete_step.sh",
         "fisher_resume.sh",
         "run_joint_refinement.sh",
@@ -141,13 +146,51 @@ def test_survey_layout_on_resume(
         "--resume",
         str(run),
     ]
-    run_worker(
-        command,
-        env=environment,
-        check=True,
-        capture_output=True,
-        text=True,
-    )
+    if failure:
+        # Run the actual reference test at one step in this recorded launch.
+        # A broad-only issue must survive a second resume without running again.
+        environment["REFERENCE_ERROR"] = failure
+        environment["CHECKER"] = str(root / "check_reference.py")
+        environment["CHECK_PYTHON"] = sys.executable
+        environment["CHECK_CORE"] = str(source.parents[3] / shared_path.parent)
+        (binary / "mpirun").write_text(
+            '#!/bin/bash\n'
+            'echo "$OMP_NUM_THREADS $OMP_THREAD_LIMIT $COCOA_TEST_OMP_THREADS"\n'
+            'case " $* " in\n'
+            '  *" scores --probe 3x2pt "*) exec "$CHECK_PYTHON" "$CHECKER" ;;\n'
+            'esac\n'
+        )
+        (root / "check_reference.py").write_text(
+            'import os, sys\n'
+            'from pathlib import Path\n'
+            'sys.path.insert(0, os.environ["CHECK_CORE"])\n'
+            'from shared_test_units import survey_driver as sd\n'
+            'error = os.environ["REFERENCE_ERROR"]\n'
+            'scores = [0.0] * 50\n'
+            'scores[3 if error == "focused" else 25] = '
+            '{"nan": float("nan"), "negative": -0.1}.get(error, 1.0)\n'
+            'details = sd._check_reference_stability("3x2pt", scores)\n'
+            'run = Path(os.environ["COCOA_TEST_RUN"])\n'
+            'sd.write_broad_warning(run, "accuracy_3x2pt", "accuracy", '
+            'sd._reference_entries("3x2pt", details))\n'
+        )
+
+    def launch():
+        result = run_worker(command, env=environment, capture_output=True, text=True)
+        assert result.returncode == int(failure is not None), result.stderr
+        if failure == "broad":
+            assert "accuracy_3x2pt" in result.stderr
+            assert "row 25" in result.stderr and "Delta chi2 1" in result.stderr
+            assert "accuracy_3x2pt 1" in progress.read_text()
+        return result
+
+    launch()
+    if failure in ("focused", "nan", "negative"):
+        text = (logs / "accuracy_3x2pt.log").read_text()
+        assert ("focused row 3" if failure == "focused" else "invalid scores") in text
+        assert not (logs / "fom_shear.log").exists()
+        assert "accuracy_3x2pt 1" not in progress.read_text()
+        return
     for name in completed[:3]:
         assert not (logs / f"{name}.log").exists()
     assert "verify-draws" in (logs / "survey_draws_verify.log").read_text()
@@ -188,13 +231,7 @@ def test_survey_layout_on_resume(
         (folder / "thread_checks.json").write_text(json.dumps([{"threads": 9}]))
     for receipt in records.glob("*/thread_checks.json"):
         receipt.write_text(json.dumps([{"threads": 9}]))
-    run_worker(
-        command,
-        env=environment,
-        check=True,
-        capture_output=True,
-        text=True,
-    )
+    launch()
     for name in (
         "worker_preflight",
         "survey_preflight",
