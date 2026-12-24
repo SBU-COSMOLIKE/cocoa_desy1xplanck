@@ -421,6 +421,12 @@ PYBIND11_MODULE(cosmolike_desy1xplanck_interface, m)
     append_cmb_blocks(layout, Space::real);
     return layout;
   };
+  // The model data vector of the 6x2pt layout, for data loaded with
+  // init_data_real: IP::prediction (zeros of the full length, after the
+  // layout check), fill_3x2pt_blocks and fill_cmb_blocks, then
+  // calibrate_3x2pt_blocks with the point mass and calibrate_cmb_blocks.
+  // Masked rows hold 0. A layout that differs from the loaded one is
+  // fatal in this module.
   static const auto predict_6x2pt = []() {
     using namespace cosmolike_interface;
     const DataVectorLayout layout = layout_6x2pt();
