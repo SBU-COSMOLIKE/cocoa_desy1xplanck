@@ -305,6 +305,7 @@ def init_cosmolike(
     )
     allsims = ini.relativeFileName('all_sims_hdf5_file')
     ci.initial_setup()
+    ci.init_cmb_kk_zmax(zmax=40.0)
     ci.init_nonlimber_zmax(zmax=float(_CONFIG["nonlimber_zmax"]))
     ci.init_nonlimber_tolerance(
         gg_tol=float(_CONFIG["nonlimber_tolerance_gg"]),
@@ -491,6 +492,7 @@ def _set_state(
         CLAccuracyBoost=CLAccuracyBoost,
         non_linear_emul=non_linear_emul,
     )
+    ci.init_cmb_kk_zmax(zmax=min(float(z_interp_2D[-1]), 40.0))
     # the accuracy rules shared by every wrapper: the overall boost
     # multiplies the cosmolike boost, and the integration accuracy and
     # the C_ell table length grow with it

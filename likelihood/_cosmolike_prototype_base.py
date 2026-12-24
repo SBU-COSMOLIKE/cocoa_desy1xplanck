@@ -341,43 +341,38 @@ class _cosmolike_prototype_base(DataSetLikelihood):
       refinement[key] = int(value)
     m = int(min(2**np.ceil(np.log2(max(1.0, self.accuracyboost))), 16))
     m = m*int(zref)
-    self.z_interp_2D = np.concatenate(
-        (
-            np.linspace(
-                0,
-                5.0,
-                175*m,
-                endpoint=False,
-            ),
-            np.linspace(
-                5.0,
-                49.99,
-                34*m + 1,
-            ),
-        ),
-        axis=0,
-    )
+    emulator_mode = getattr(self, "use_emulator", 0)
+    if emulator_mode == 2:
+      raw_zmax = getattr(self, "pk_zmax_emulator", 8)
+    elif emulator_mode == 1:
+      # A data-vector emulator needs no matter-power table.
+      raw_zmax = 8
+    else:
+      raw_zmax = getattr(self, "pk_zmax_camb", 15)
+    try:
+      z_t = float(raw_zmax)
+    except (TypeError, ValueError, OverflowError):
+      raise LoggedError(self.log, "power-table upper redshift %s is not a finite number", raw_zmax)
+    if isinstance(raw_zmax, (bool, np.bool_)) or not np.isfinite(z_t) or not 0.0 < z_t <= 50.0:
+      raise LoggedError(self.log, "power-table upper redshift %s must be finite and in (0, 50]", raw_zmax)
+    if z_t < 5.0:
+      n_dense = max(4, int(np.ceil(35.0 * z_t - 1e-12)))
+      self.z_interp_2D = np.linspace(0.0, z_t, n_dense * m + 1)
+      self.z_interp_2D_camb = np.linspace(0.0, z_t, n_dense + 1)
+    elif z_t == 5.0:
+      self.z_interp_2D = np.linspace(0.0, 5.0, 175 * m + 1)
+      self.z_interp_2D_camb = np.linspace(0.0, 5.0, 176)
+    else:
+      n_tail = max(1, int(np.ceil((z_t - 5.0) / ((49.99 - 5.0) / 34.0) - 1e-12)))
+      self.z_interp_2D = np.concatenate((
+          np.linspace(0.0, 5.0, 175 * m, endpoint=False),
+          np.linspace(5.0, z_t, n_tail * m + 1),
+      ))
+      self.z_interp_2D_camb = np.concatenate((
+          np.linspace(0.0, 5.0, 175, endpoint=False),
+          np.linspace(5.0, z_t, n_tail + 1),
+      ))
     self.len_z_interp_2D = len(self.z_interp_2D)
-
-    # Request 210 CAMB redshifts with dz = 1/35 up to z = 5. This
-    # matches the internal grid at m = 1. Increasing m refines the
-    # internal grid without requesting extra redshifts from CAMB.
-    self.z_interp_2D_camb = np.concatenate(
-        (
-            np.linspace(
-                0,
-                5.0,
-                175,
-                endpoint=False,
-            ),
-            np.linspace(
-                5.0,
-                49.99,
-                35,
-            ),
-        ),
-        axis=0,
-    )
 
     # log10 of the wavenumbers of the P(k, z) tables, k in 1/Mpc (the unit
     # of CAMB and cobaya): 1250 + 250*accuracyboost nodes (1500 at boost 1)
@@ -400,6 +395,7 @@ class _cosmolike_prototype_base(DataSetLikelihood):
     global ACTIVE_LIKELIHOOD_ID
     ACTIVE_LIKELIHOOD_ID = id(self)
     ci.initial_setup()
+    ci.init_cmb_kk_zmax(zmax=min(float(self.z_interp_2D[-1]), 40.0))
     ci.init_probes(possible_probes=self.probe)
     ci.init_binning(
         int(self.ntheta),
@@ -837,6 +833,26 @@ class _cosmolike_prototype_base(DataSetLikelihood):
       self.log.info('baryon_pca_file = %s loaded', baryon_pca_file)
     else:
       self.log.info('use_baryon_pca = False')
+    self._validate_pk_redshift_support()
+
+  def _validate_pk_redshift_support(self):
+    """Check the loaded unshifted sample support against the power table."""
+    if self.use_emulator == 1:
+      return
+    z_t = float(self.z_interp_2D[-1])
+    nonlimber_zmax = float(getattr(self, "nonlimber_zmax", 4.0))
+    if z_t < nonlimber_zmax:
+      raise LoggedError(self.log, "power-table zmax %s is below nonlimber_zmax %s", z_t, nonlimber_zmax)
+    for name, path in (("source", self.source_file), ("lens", self.lens_file)):
+      if not path:
+        continue
+      z = np.loadtxt(path, usecols=(0,), ndmin=1)
+      edge = float(z[-1])
+      if int(getattr(self, "photoz_zmid_convention", 0)) == 0 and z.size > 1:
+        edge += float((z[-1] - z[0]) / (z.size - 1))
+      if z_t < edge:
+        raise LoggedError(self.log, "power-table zmax %s is below %s n(z) support %s", z_t, name, edge)
+
 
   # ------------------------------------------------------------------------
   # ------------------------------------------------------------------------

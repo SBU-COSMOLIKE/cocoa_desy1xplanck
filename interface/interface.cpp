@@ -375,6 +375,17 @@ PYBIND11_MODULE(cosmolike_desy1xplanck_interface, m)
       py::arg("is_linear").none(false)
     );
 
+  m.def("init_cmb_kk_zmax",
+      &cosmolike_interface::init_cmb_kk_zmax,
+      "Upper redshift of the CMB-lensing auto-spectrum integral",
+      py::arg("zmax").none(false)
+    );
+
+  m.def("get_cmb_kk_zmax",
+      &cosmolike_interface::get_cmb_kk_zmax,
+      "Configured CMB-lensing auto-spectrum upper redshift"
+    );
+
   m.def("init_cmb_cross_correlation",
       &cosmolike_interface::init_cmb_cross_correlation,
       "Set the multipole range, the beam and the pixel window of the CMB "
