@@ -277,8 +277,23 @@ ACCURACY_KNOBS = [
 # The N-random-models check (test_accuracy.py, test_ax99_nmodels)
 # compares the default and the pushed accuracy settings at fixed points
 # drawn from the prior. NMODELS_CURRENT_PRIOR = True draws them from the
-# current example YAML (the "provenance" entry below), run as its samplers
-# run it, and all its sampled priors, not from the frozen configuration.
+# current evaluation yaml of the example, run as its samplers run it, and
+# all its sampled priors, not from the frozen configuration.
+#
+# The "provenance" entry below names that example; it does not by itself
+# say which copy of the yaml the check reads. example_yaml_path in
+# shared_test_units/baseline_yamls.py chooses the copy:
+#   - in a test run, COCOA_TEST_YAMLS names the folder of the run's working
+#     copies (tests/data_vector/run_end_to_end.sh exports it). An example
+#     with a committed baseline in tests/baseline_yamls/ and a working copy
+#     is read from the working copy, which can hold settings chosen earlier
+#     in this run. Any other example keeps the named path;
+#   - outside a run, the check reads the named path, here the example at
+#     the project root;
+#   - a caller that requires a baseline (require_baseline, as in
+#     nonlimber_joint_refinement.py) reads the committed baseline outside
+#     a run and requires the working copy in a run.
+#
 # NMODELS_EXAMPLES lists (EXAMPLES key, figure label) pairs.
 NMODELS_CURRENT_PRIOR = True
 NMODELS_EXAMPLES = (("example2", "DES Y3 × Planck PR4 6×2pt: MCMC versus refined predictions"),)
@@ -286,12 +301,14 @@ NMODELS_EXAMPLES = (("example2", "DES Y3 × Planck PR4 6×2pt: MCMC versus refin
 
 # The three stored configurations: cosmic shear (example1), 6x2pt
 # (example2) and 2x2pt (example2_2x2pt: example2's configuration with
-# the likelihood renamed). "frozen_module" is the configuration's file
-# in frozen/; "provenance" names the current example YAML used by the
-# random-model test. frozen/ retains a snapshot. "nmodels_fisher" is
-# the contours.json of the matching hybrid-emulator benchmark
-# (tests/fisher_reference/); its saved Omega_m-10^9 A_s Fisher contours
-# are drawn on the N-random-models figure. "likelihood" is the
+# the likelihood renamed). "provenance" names the example's evaluation
+# yaml, relative to the project; the N-random-models comment above says
+# which copy of it that check reads. "frozen_module" is the configuration's
+# file in frozen/, the frozen snapshot: freeze_example
+# (shared_test_units/freeze.py) writes it from the named path itself.
+# "nmodels_fisher" is the contours.json of the matching hybrid-emulator
+# benchmark (tests/fisher_reference/); its saved Omega_m-10^9 A_s Fisher
+# contours are drawn on the N-random-models figure. "likelihood" is the
 # cobaya component name, needed to reach that block inside the loaded
 # info dictionary; "source_likelihood" is the name in the provenance
 # yaml when it differs; "tatt_dataset" is the data set of the TATT
