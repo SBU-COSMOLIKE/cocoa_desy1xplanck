@@ -186,6 +186,8 @@ SYNTHETIC_VECTORS = {
 # settings of the likelihood pushed far beyond the defaults (the CAMB
 # side is HIGH_ACCURACY_CAMB_EXTRA_ARGS of shared_test_units).
 HIGH_ACCURACY_LIKELIHOOD = {
+    "adopt_limber_ss": 0,
+    "nonlimber_tolerance_ss": 0.0,
     # the all-settings check compares the default against boost 3; the
     # one-at-a-time scan (ACCURACY_KNOBS below) also runs boost 5 as a
     # stress value
