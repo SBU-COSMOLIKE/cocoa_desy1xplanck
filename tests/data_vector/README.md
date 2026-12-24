@@ -130,14 +130,22 @@ galaxy × CMB lensing.
 
 The CMB-lensing kernel reaches the last-scattering surface at
 $`z = 1090`$. Only the CMB-lensing auto spectrum integrates it to that
-distance: the quadrature covers $`z < 40`$, and a closed-form completion
-adds the matter between $`z = 40`$ and last scattering (the Cosmolike
-Core README of the CMB data vector describes it). The cross-spectra with
-galaxies and shear end with the optical samples. Against an independent
-CAMB integral through last scattering, the largest relative difference
-of the auto spectrum over the multipoles 40 through 400 is 0.0491%; the
-completion's own error is at most 0.0571% of the full integral, and the
-ratio to CAMB at $`\ell = 400`$ is 1.000114.
+distance. The cross-spectra with galaxies and shear end with the
+optical samples.
+
+The auto-spectrum quadrature ends at `kk_zmax`, the smaller of the
+power-table end and 40, the native Cosmolike limit. By default this is
+$`z = 15`$ with CAMB and $`z = 8`$ with the hybrid emulators. A
+16-node Gauss–Legendre integral over comoving distance then adds the
+matter from `kk_zmax` to last scattering (the Cosmolike Core README of
+the CMB data vector describes it).
+
+The following values were measured with the quadrature to $`z = 40`$
+and a closed-form completion at its boundary wavenumber. Against an
+independent CAMB integral through last scattering, the largest relative
+difference of the auto spectrum over the multipoles 40 through 400 was
+0.0491%. The completion's own error was at most 0.0571% of the full
+integral, and the ratio to CAMB at $`\ell = 400`$ was 1.000114.
 
 The additional TATT tests use the project's specified alignment amplitudes
 for coordinates fixed by the example. A fixed TATT coefficient tests the
@@ -1010,9 +1018,10 @@ BLAS thread; the saved tables also report the local-×2 times.
 > [!NOTE]
 > Table 11 and the [cost diagnostic](#accuracy_cost) were measured on the
 > likelihood's previous redshift grid: $`dz = 1/35`$ up to $`z = 3`$ and 140
-> CAMB redshifts. The current grid keeps that spacing up to $`z = 5`$ and
-> requests 210 CAMB redshifts, so these times do not include the cost of
-> the 70 added redshifts.
+> CAMB redshifts. The current CAMB grid keeps that spacing up to
+> $`z = 5`$, adds eight tail intervals to $`z = 15`$ and requests 184
+> redshifts, so these times do not include the cost of the 44 added
+> redshifts.
 
 **Table 11.** The all-settings focused check: the largest Δχ² over the 25 focused points of each family, and the mean time of one evaluation.
 

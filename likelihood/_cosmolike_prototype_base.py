@@ -244,6 +244,9 @@ class _cosmolike_prototype_base(DataSetLikelihood):
 
     Raises:
       LoggedError when pk_z_refinement is not a positive integer.
+      LoggedError also when the power-table upper redshift is not a
+      finite number in (0, 50], or when it lies below nonlimber_zmax or
+      the upper edge of the source or lens n(z).
     """
     ini = IniFile(os.path.normpath(os.path.join(self.path, self.data_file)))
     self.probe = probe
@@ -298,15 +301,28 @@ class _cosmolike_prototype_base(DataSetLikelihood):
     self.len_z_interp_1D = len(self.z_interp_1D)
 
     # CosmoLike interpolates ln P linearly in z. Keep dz = 1/(35 m)
-    # up to z = 5. The DES n(z) end below z = 3 (sources at 2.99, lenses
-    # at 1.58), so of all spectra only C_kk, the auto spectrum of the
-    # CMB-lensing convergence, whose integral runs to z = 40, reads
-    # z = 3 to 5. The second block covers the high-redshift tail up to
-    # 49.99, inside the emulator range.
+    # up to z = 5 (175 m intervals). The DES n(z) end below z = 3
+    # (sources at 2.99, lenses at 1.58), so of all spectra only C_kk, the
+    # auto spectrum of the CMB-lensing convergence, reads z = 3 to 5 and
+    # the tail above. A coarser tail runs from z = 5 to the table end z_t:
+    #   - use_emulator = 0 (CAMB): z_t = pk_zmax_camb, 15 by default;
+    #   - use_emulator = 2 (hybrid emulators): z_t = pk_zmax_emulator, 8;
+    #   - use_emulator = 1 reads no P(k, z) table (initialize refuses it
+    #     here); the grid then uses z_t = 8.
+    #
+    # The tail has n_tail m intervals. n_tail is the smallest count with
+    # intervals no wider than (49.99 - 5)/34, about 1.32 in z: 8 to
+    # z = 15 and 3 to z = 8. At unit refinement (m = 1) the table has
+    # 175 + n_tail + 1 nodes: 184 to z = 15 and 179 to z = 8.
     #
     # Each doubling of m retains every old node. The dyadic boost
     # (capped at 16) and pk_z_refinement multiply the interval counts
-    # in both blocks, giving 175 m + 34 m + 1 nodes in total.
+    # in both blocks, giving 175 m + n_tail m + 1 nodes in total.
+    # z_interp_2D_camb, the redshifts requested from CAMB (or the
+    # emulators), keeps the m = 1 nodes, so a larger m requests no extra
+    # redshifts. The distance grid z_interp_1D does not depend on z_t.
+    # A table end z_t <= 5 (a test case) gives one uniform block of
+    # max(4, ceil(35 z_t)) m intervals, 175 m at z_t = 5.
     zref = getattr(
         self,
         "pk_z_refinement",
@@ -390,6 +406,11 @@ class _cosmolike_prototype_base(DataSetLikelihood):
     # the blocks of this probe combination (the mask entries of the other
     # blocks become zero); init_binning sets the n_theta angular bins
     # between theta_min_arcmin and theta_max_arcmin (arcmin).
+    # init_cmb_kk_zmax ends the C_kk quadrature at kk_zmax = min(z_t, 40):
+    # 15 with CAMB and 8 with the hybrid emulators by default. 40 is the
+    # native limit, which initial_setup restores. A 16-node Gauss-Legendre
+    # integral over comoving distance adds the matter from kk_zmax to last
+    # scattering.
     # This object takes the native state before initial_setup runs: if the
     # setup fails halfway, an older instance is already refused.
     global ACTIVE_LIKELIHOOD_ID
@@ -1209,9 +1230,9 @@ class _cosmolike_prototype_base(DataSetLikelihood):
       # 1D grid (dz = 0.003) by 1e-6 and 0.2%. PKL is a spline in z through
       # the theory code's output redshifts, so the dense grid asks the
       # theory code for no extra redshifts (about 0.1 ms per evaluation).
-      # The table is divided by G at the last z_2D node, z_norm = 49.99
-      # (z_growth ends below it); cosmolike's growfac divides by G(0), so
-      # D(z=0) = 1.
+      # The table is divided by G at z_norm, the last z_2D node (by default
+      # 15 with CAMB and 8 with the hybrid emulators; z_growth ends at or
+      # below it); cosmolike's growfac divides by G(0), so D(z=0) = 1.
       z_growth = self.z_interp_1D[self.z_interp_1D <= self.z_interp_2D[-1]]
       # growth_k (default 0.05/Mpc) is a sub-horizon scale. At k = 5e-4/Mpc
       # (about 2 H0/c) CAMB's dark-energy perturbations change the growth
