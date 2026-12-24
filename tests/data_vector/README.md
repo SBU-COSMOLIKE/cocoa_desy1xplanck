@@ -222,7 +222,8 @@ summary stays in place and is not computed again, and its step stays
 unfinished, so the run still ends with status 1. The folder of any other
 unfinished summary moves to `incomplete/<step>_<YYYYMMDDTHHMMSS>` first;
 only `fom_summary/` moves, `point_reference/` stays, and publishing never
-copies `incomplete/`.
+copies `incomplete/`. [publish_run.sh](publish_run.sh) refuses a run with
+a failed summary until `--accept-failed STEP` names its step.
 
 ## The tests <a name="the_tests"></a>
 

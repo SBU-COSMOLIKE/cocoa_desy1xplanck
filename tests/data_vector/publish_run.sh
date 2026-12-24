@@ -11,6 +11,21 @@
 # It publishes the run's records, figures and reference-store entries,
 # copies the run's working yamls into tests/baseline_yamls/, and lists the
 # changed files. Review them with git diff before committing.
+#
+# Only a finished run is published: no step was interrupted or set back to
+# 0 without finishing again, and the run holds stages 0 to 7 and 9 (and 8
+# with --with-fisher), with every step of stages 7 and 8. A run that
+# stopped early is refused. A step that finished with a failure (a nonzero
+# status in summary.txt) is refused too, unless the command names it:
+#
+#   source projects/desy1xplanck/tests/data_vector/publish_run.sh RUN_FOLDER \
+#     --accept-failed fiducial_pytest
+#
+# Repeat --accept-failed, or give a comma list (a,b), for several steps;
+# --accept-failed=STEP works too. A warning on stderr names the accepted
+# steps. An interrupted, invalidated, passed or unknown step cannot be
+# named, and a named failure never skips the file-conflict or
+# current-record checks.
 # ------------------------------------------------------------------------------
 
 # sourced only: executed, the return lines would not stop it (exit does)
@@ -68,6 +83,12 @@ error () {
 
 unset_env_vars || return 1
 
+# read_options ARGS: read RUN_FOLDER and any --accept-failed STEP or
+# --accept-failed=STEP, in any order, into RUN_DIR and PUBLISH_ARGS. Inside
+# a function, shift leaves the caller's arguments alone. No folder, a
+# second folder, a missing or empty STEP, a STEP that starts with - or
+# another option calls error and returns 1, so the shell that sources this
+# script stays open.
 read_options () {
   local value have_run=0
   RUN_DIR=""
@@ -96,6 +117,7 @@ read_options () {
     case "$value" in
       ""|-*) error "INVALID --accept-failed STEP: $value"; return 1 ;;
     esac
+    # the Python side splits a comma list into its step names
     PUBLISH_ARGS+=(--accept-failed "$value")
     shift
   done
@@ -121,6 +143,11 @@ TESTS_DIR="${PROJECT_DIR:?}/tests"
 
 PYTHON="${ROOTDIR:?}/.local/bin/python"
 
+# accuracy_run.py publish runs the completion, current-record and
+# file-conflict checks before any copy. ${PUBLISH_ARGS[@]+"${PUBLISH_ARGS[@]}"}
+# passes the --accept-failed flags, or nothing when there are none; a plain
+# "${PUBLISH_ARGS[@]}" of an empty array stops a shell with set -u under
+# the bash 3.2 of macOS.
 # Raw paired timing files stay in the run folder.
 "${PYTHON:?}" "${TESTS_DIR:?}/data_vector/accuracy_run.py" publish \
   --run "${RUN_DIR:?}" "${PUBLISH_ARGS[@]+"${PUBLISH_ARGS[@]}"}" \
