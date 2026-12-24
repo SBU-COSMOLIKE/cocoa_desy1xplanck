@@ -50,6 +50,9 @@ def test_survey_layout_on_resume(
     shared = root / shared_path
     shared.mkdir(parents=True)
     for name in (
+        "run_options.sh",
+        "archive_incomplete_step.sh",
+        "fisher_resume.sh",
         "run_joint_refinement.sh",
         "verify_survey_draws.sh",
         "verify_survey_threads.sh",
@@ -70,7 +73,8 @@ def test_survey_layout_on_resume(
     flags = root / "installation_scripts"
     flags.mkdir()
     (flags / "flags_check.sh").touch()
-    (flags / "flags_derived.sh").touch()
+    shutil.copyfile(source.parents[3] / "installation_scripts/flags_derived.sh",
+                    flags / "flags_derived.sh")
     (scripts.parent / "run_output.py").write_text("import sys\nsys.stdin.read()\n")
     (scripts / "apply_selected_settings.py").touch()
     binary = root / "bin"
@@ -89,6 +93,7 @@ def test_survey_layout_on_resume(
     run = root / "resume"
     logs = run / "logs"
     logs.mkdir(parents=True)
+    (run / "options.txt").write_text("1 0\n")
     (run / "yamls").mkdir()
     records = run / "tests/data_vector/survey_accuracy"
     probes = (

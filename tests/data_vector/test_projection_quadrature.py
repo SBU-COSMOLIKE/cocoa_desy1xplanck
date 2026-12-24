@@ -101,6 +101,8 @@ def test_failed_bandpower_reload_forgets_previous_matrix(tmp_path, nells):
     np.savetxt(matrix, np.eye(2))
     ci.initial_setup()
     try:
+        ci.init_lens_sample_size(1)
+        ci.init_source_sample_size(1)
         ci.init_probes("6x2pt")
         # Unbinned kk can have the same length as the two measured bands.
         # A file error must leave neither representation active.
