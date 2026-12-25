@@ -1556,6 +1556,11 @@ Measured values:
 gives the clustering, galaxy–shear and FKEM–SVD distances at full
 precision, per-bin contributions, input hashes and the rerun command.
 
+**Cosmic shear.** <a name="nonlimber_ss"></a> Every likelihood yaml of
+this project sets `adopt_limber_ss: 1`, and no example changes it, so
+cosmic shear uses Limber at every multipole. The value `0` selects FKEM
+below `lmax_nonlimber`.
+
 **Low-rank clustering.** The test switches the frozen 6×2pt NLA point from FKEM to rank-5 SVD
 at cap 150, then back. At the fiducial their measured distance is
 $`\Delta\chi^2=1.37903676785\times10^{-5}`$; the test checks it within
@@ -1710,9 +1715,10 @@ Table 15 gives $`\sigma`$, measured with four OpenMP threads.
 | tolerance 0, cap 150 | 1.006e-3 | 1.026e-4 | 4.001e-12 |
 | tolerance 0, cap 200 | 1.006e-3 | 1.023e-4 | 3.920e-12 |
 
-$`\gamma_t`$ is Limber here (`adopt_limber_gs: 1`), so only the
-clustering tolerance acts; test 3 also asserts that the CMB-cross
-blocks of the 6x2pt vector stay bitwise. Turning the exit off moves
+$`\gamma_t`$ and cosmic shear are Limber here (`adopt_limber_gs: 1`,
+`adopt_limber_ss: 1`), so only the clustering tolerance acts; test 3
+also asserts that the CMB-cross blocks of the 6x2pt vector stay
+bitwise. Turning the exit off moves
 the fiducial vector by $`\delta^{\mathsf T} C^{-1}\delta`$ = 1.915e-4
 ($`w(\theta)`$ only; test 3 bound 0.1). The largest
 $`|C_\ell^{\mathrm{FKEM}}/C_\ell^{\mathrm{Limber}} - 1|`$ over the lens bins
