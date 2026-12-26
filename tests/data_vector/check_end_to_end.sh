@@ -26,7 +26,7 @@ if [ -z "${ROOTDIR:-}" ]; then
   source start_cocoa.sh || { pfail 'ROOTDIR'; return 1; }
 fi
 
-( source "${ROOTDIR:?}/installation_scripts/flags_check.sh" ) || return 1;
+( source ./installation_scripts/flags_check.sh --test-root ) || return 1;
 
 # the project this script tests; change this line to port the scripts
 PROJECT_DIR="projects/desy1xplanck"
@@ -84,6 +84,8 @@ check () {
   LOG="${CHECK_DIR:?}/logs/check-${CHECK_COUNT}.log"
 
   if ! (
+      # Run the entire preflight even if the caller selected tests with -k.
+      unset PYTEST_ADDOPTS || return 1
       export OMP_NUM_THREADS=4
       # Give BLAS and NumExpr one thread each, as in the batch job.
       # The limits must be in place before Python imports NumPy.
