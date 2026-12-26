@@ -174,7 +174,7 @@ selects.
 | Question | What changes | Where to read the result |
 | --- | --- | --- |
 | Which observable is sensitive to integration? | One local multiplier changes at a time. Other blocks must keep their original predictions in the block check. | `blocks.json` and `grid_selection.json` |
-| Is Limber accurate enough? | Compare Limber with a low-multipole non-Limber calculation for galaxy clustering and galaxy–shear where present. Only galaxy clustering uses the SVD comparison. | `projection_checks.json` |
+| Is Limber accurate enough? | Compare Limber with a low-multipole non-Limber calculation for cosmic shear, galaxy clustering and galaxy–shear where present. Cosmic shear needs an active shear block and the two shear setters, `init_adopt_limber_ss` and `init_nonlimber_tolerance_ss`, which this interface has. Only galaxy clustering uses the SVD comparison. The shear comparison does not change the shipped setting: every example keeps Limber shear ([Cosmic shear](#nonlimber_ss)). | `projection_checks.json` |
 | Is the target accurate enough? | Compare the reference prediction with a second, more finely sampled prediction at the same physical point. This measures how much the target itself moved. | `distances.json`, `reference_to_finer` |
 | Is the MCMC setting accurate enough? | Compare each candidate with the more finely sampled prediction. Report focused and broad errors separately. | `results.json` and `accuracy.png` |
 | What does the improvement cost? | Pair the baseline and candidate on the same MPI rank for each timing point. Measure CosmoLike and CAMB separately. | `table1_paired.md` in the run's `tests/data_vector/survey_accuracy/` folder |
@@ -1693,7 +1693,18 @@ needs. It runs the shared tolerance checks of the CosmoLike core
    with the galaxy-shear cap matched between the engines in each pair;
 6. test 7: a negative or nonfinite tolerance is refused;
 7. test 8: the accuracy-boost scaling of the tolerances in use;
-8. test 9: the MCMC state returns bit for bit.
+8. test 9: the MCMC state returns bit for bit;
+9. test 10: with FKEM cosmic shear, a round trip of the shear tolerance
+   (the likelihood's value, 0, the likelihood's value) and a detour
+   through Limber shear give the FKEM vector back bit for bit, and every
+   row after the shear block, the CMB-cross blocks included, keeps its
+   starting value bit for bit;
+10. test 11: the stencil noise of the same three columns on the shear
+    rows alone, with FKEM shear and the shear early exit off;
+11. test 12: the Fourier-space shear spectra of FKEM (`C_ss_tomo`) next
+    to Limber (`C_ss_tomo_limber`) near the cap;
+12. test 13: the accuracy-boost scaling of the shear tolerance;
+13. test 14: the MCMC state returns bit for bit after the shear checks.
 
 In test 5, a step at the hand-off would raise the noise at the lower
 cap, where the FKEM-Limber difference is largest.
@@ -1716,9 +1727,9 @@ Table 15 gives $`\sigma`$, measured with four OpenMP threads.
 | tolerance 0, cap 200 | 1.006e-3 | 1.023e-4 | 3.920e-12 |
 
 $`\gamma_t`$ and cosmic shear are Limber here (`adopt_limber_gs: 1`,
-`adopt_limber_ss: 1`), so only the clustering tolerance acts; test 3
-also asserts that the CMB-cross blocks of the 6x2pt vector stay
-bitwise. Turning the exit off moves
+`adopt_limber_ss: 1`), so only the clustering tolerance acts in tests
+1-9; test 3 also asserts that the CMB-cross blocks of the 6x2pt vector
+stay bitwise. Turning the exit off moves
 the fiducial vector by $`\delta^{\mathsf T} C^{-1}\delta`$ = 1.915e-4
 ($`w(\theta)`$ only; test 3 bound 0.1). The largest
 $`|C_\ell^{\mathrm{FKEM}}/C_\ell^{\mathrm{Limber}} - 1|`$ over the lens bins
@@ -1729,6 +1740,40 @@ is 2.92e-3 / 1.13e-3 at $`\ell`$ = 149 / 199. The bounds:
 - test 6 allows the SVD noise at most 1.2 times FKEM with the
   galaxy-shear cap matched (the largest measured ratio is 1.033, in
   $`w_a`$ at cap 200).
+
+**The cosmic-shear checks (tests 10-14).** They run because
+`test_nonlimber.py` passes `shear_checks=True` to the shared factory.
+Tests 10-12 switch cosmic shear to FKEM on the live model. Each test
+that changes a setting restores the likelihood's settings afterwards.
+The yamls keep Limber shear ([Cosmic shear](#nonlimber_ss)).
+
+What tests 11-13 require:
+
+- test 11: finite, nonnegative noise values only, because this project
+  sets no shear noise bound (`shear_noise_bound`);
+- test 12: the E-mode and B-mode shear spectra, EE and BB, at
+  $`\ell`$ = cap − 2, cap − 1 and cap. Here $`\ell`$ is the multipole
+  and the cap is the likelihood's `lmax_nonlimber`. At cap − 1 and cap,
+  both FKEM spectra must equal Limber bit for bit, and BB must equal
+  Limber at all three multipoles. The test prints the largest EE
+  correction at cap − 2;
+- test 13: a shear tolerance of 0.0002, set at accuracy boost 1, 2 and
+  3, must read back divided by 1, 3 and 5, the same divisor as test 8.
+  A setting of 0 must stay 0.
+
+A shear check skips when:
+
+- the likelihood uses halo-model intrinsic alignment
+  (`include_halo_IA: 1`), which FKEM shear does not support;
+- the interface lacks `init_adopt_limber_ss`,
+  `init_nonlimber_tolerance_ss` or `get_nonlimber_tolerance_ss`;
+- the data vector has no shear block;
+- for tests 10 and 11, the data vector is not in real space, because
+  only the real-space shear has an early exit;
+- for test 12, the interface lacks `C_ss_tomo` or the cap is below 4.
+
+Here the CPL 6×2pt benchmark is a real-space vector with shear rows,
+the interface has these bindings and the cap is 150.
 
 **Run the tolerance checks.**
 
