@@ -494,6 +494,11 @@ run_step () {
       fail_script_msg "$(basename "${BASH_SOURCE[0]}")" "WRITE ${PROGRESS}"
       return 1
     }
+  printf '# start\t%s\t%s\n' "${STAGE_NUMBER:?}" "${NAME}" >> "${SUMMARY:?}" \
+    || {
+      fail_script_msg "$(basename "${BASH_SOURCE[0]}")" "WRITE ${SUMMARY}"
+      return 1
+    }
 
   # date +%s prints the time in seconds (counted from 1970); the
   # difference of two such times is the step's duration
@@ -714,16 +719,11 @@ else
 
   mkdir "${RUN_DIR:?}" "${RUN_DIR:?}/logs" \
     || { error "MKDIR ${RUN_DIR}"; return 1; }
-
-  # touch creates the empty progress.txt: no step has run yet
-  touch "${RUN_DIR:?}/progress.txt" \
-    || { error "WRITE ${RUN_DIR}/progress.txt"; return 1; }
-
 fi
 
 PROGRESS="${RUN_DIR:?}/progress.txt"
 
-if [ ! -f "${PROGRESS:?}" ]; then
+if [ -n "${RESUME}" ] && [ ! -f "${PROGRESS:?}" ]; then
   error "NOT A RUN FOLDER: ${RUN_DIR}"
   return 1
 fi
@@ -776,6 +776,10 @@ if [ -z "${RESUME}" ]; then
   "${PYTHON:?}" "${CORE_DIR:?}/shared_test_units/publication_guard.py" \
     snapshot "${PROJECT_DIR:?}" "${RUN_DIR:?}" \
     || { error "WRITE publication snapshot"; return 1; }
+
+  # touch creates the empty progress.txt: no step has run yet
+  touch "${RUN_DIR:?}/progress.txt" \
+    || { error "WRITE ${RUN_DIR}/progress.txt"; return 1; }
 fi
 
 RUN_DATA_VECTOR_DIR="${RUN_TESTS_DIR:?}/data_vector"
